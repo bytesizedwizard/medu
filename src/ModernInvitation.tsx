@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Page } from './App'
 import { LANGS, type Lang, type Strings } from './i18n'
 import { PageTurn } from './PageTurn'
@@ -251,25 +251,84 @@ export function ModernInvitation(props: Props) {
   const { t, lang, setLang, page, switcher } = props
   const copy = modernCopy[lang]
   const [person, setPerson] = useState<0 | 1 | 2>(0)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const startOnOpen = useRef(true)
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const [musicFailed, setMusicFailed] = useState(false)
   const pageOrder = page === 'us' ? person : { invite: 3, reception: 4, message: 5 }[page]
   const pageKey = page === 'us' ? `${page}-${person}` : page
+
+  const playMusic = useCallback((audio: HTMLAudioElement, automatic = false) => {
+    setMusicFailed(false)
+    if (audio.error) audio.load()
+    audio.volume = 0.25
+    void audio.play().catch((error: unknown) => {
+      if (audioRef.current !== audio) return
+      if (error instanceof DOMException &&
+          (error.name === 'AbortError' || (automatic && error.name === 'NotAllowedError'))) return
+      setMusicFailed(true)
+    })
+  }, [])
+
+  useLayoutEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    playMusic(audio, true)
+    return () => audio.pause()
+  }, [playMusic])
+
+  function toggleMusic() {
+    const audio = audioRef.current
+    if (!audio) return
+    startOnOpen.current = false
+    if (audio.paused) playMusic(audio)
+    else audio.pause()
+  }
+
+  function openInvitation() {
+    if (startOnOpen.current && audioRef.current) {
+      startOnOpen.current = false
+      if (audioRef.current.paused) playMusic(audioRef.current)
+    }
+    props.onOpen()
+  }
+
+  const musicAction = musicPlaying ? copy.pauseMusic : copy.playMusic
+
   return (
     <div className="modern">
       <SilkSetting />
       <Akshada />
+      <audio ref={audioRef} src={`${import.meta.env.BASE_URL}reverie.m4a`} preload="none" loop
+        onPlay={() => setMusicPlaying(true)} onPause={() => setMusicPlaying(false)}
+        onError={() => { setMusicPlaying(false); setMusicFailed(true) }} />
       <header className="modern-header">
         {switcher}
+        <button type="button" className="modern-music" aria-label={musicAction} title={musicAction} onClick={toggleMusic}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {musicPlaying ? <path d="M9 5H6v14h3zM18 5h-3v14h3z" /> : <path d="m8 5 12 7-12 7z" />}
+          </svg>
+        </button>
         <div className="modern-languages" aria-label="Language">
           {LANGS.map((l) => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
         </div>
+        <span className="modern-music-status" role="status">{musicFailed ? copy.musicFailed : ''}</span>
       </header>
       <main className="modern-main">
         <PageTurn page={pageKey} order={pageOrder} cover={pageOrder === 0}>
-          {page === 'us' && <Welcome t={t} copy={copy} onOpen={props.onOpen} person={person} setPerson={setPerson} />}
+          {page === 'us' && <Welcome t={t} copy={copy} onOpen={openInvitation} person={person} setPerson={setPerson} />}
           {page === 'invite' && <Invitation t={t} copy={copy} onHome={() => setPerson(0)} />}
           {page === 'reception' && <Response {...props} copy={copy} />}
           {page === 'message' && <Note {...props} copy={copy} onHome={() => setPerson(0)} />}
         </PageTurn>
+        {page === 'invite' && (
+          <footer className="modern-music-credit" lang="en">
+            <a href="https://www.scottbuckley.com.au/library/reverie/">Reverie by Scott Buckley</a>
+            {' · '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            {' · AAC conversion'}
+          </footer>
+        )}
       </main>
     </div>
   )

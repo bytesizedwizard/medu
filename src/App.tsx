@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { isConfigured, submitRsvp } from './api'
 import { LANGS, T, type Lang } from './i18n'
 import { ModernInvitation } from './ModernInvitation'
@@ -80,10 +81,15 @@ export default function App() {
     }
   }
 
+  const selectModern = () => {
+    // Keep the first playback attempt within the user's click handler.
+    flushSync(() => setDesign('modern'))
+  }
+
   const switcher = (
     <div className="design-switch" role="group" aria-label={t.design}>
       <button type="button" aria-pressed={design === 'classic'} onClick={() => setDesign('classic')}>{t.classic}</button>
-      <button type="button" aria-pressed={design === 'modern'} onClick={() => setDesign('modern')}>{t.modern}</button>
+      <button type="button" aria-pressed={design === 'modern'} onClick={selectModern}>{t.modern}</button>
     </div>
   )
 

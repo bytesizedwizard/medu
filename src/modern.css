@@ -140,6 +140,35 @@
   background: #fff9ed;
   color: var(--m-wine);
 }
+.modern-music {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--m-wine);
+  cursor: pointer;
+}
+.modern-music:hover { background: #fff9edb8; }
+.modern-music-status {
+  position: absolute;
+  inset-inline-end: clamp(10px, 4vw, 48px);
+  top: 100%;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fff9ed;
+  color: var(--m-ink);
+  font-size: 12px;
+  text-align: center;
+}
+.modern-music-status:empty { padding: 0; }
 .modern .modern-main {
   position: relative;
   display: grid;
@@ -150,6 +179,23 @@
   margin: 0;
   padding: 6px 16px 16px;
 }
+.modern-music-credit {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 1px;
+  max-width: calc(100% - 24px);
+  color: #24160c;
+  font: 400 11px/1.35 var(--m-sans);
+  text-align: end;
+  opacity: .9;
+}
+.modern-music-credit a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 2px;
+}
+.modern-music-credit:hover, .modern-music-credit:focus-within { opacity: 1; }
+.modern-music-credit a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .modern-book {
   position: relative;
   width: min(100%, 600px);
@@ -392,6 +438,11 @@
   .modern .modern-main { padding-inline: 12px 16px; }
   .modern-event { grid-template-columns: 1fr; gap: 7px; padding-block: 7px; }
   .modern-event > div + div { border-inline-start: 0; }
+}
+@media (max-width: 360px) {
+  .modern-header { column-gap: 4px; }
+  .modern .design-switch button, .modern-languages button { padding-inline: 4px; }
+  .modern-music { width: 36px; }
 }
 @media (max-width: 800px) {
   .modern-grain-track:nth-child(n + 65) { display: none; }
