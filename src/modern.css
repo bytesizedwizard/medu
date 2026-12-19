@@ -39,10 +39,27 @@
   flex-direction: column;
   overflow: clip;
   color: var(--m-ink);
-  background: radial-gradient(ellipse at 24% 12%, #fff5e6, #ebd9c0 59%, #d7bba2);
+  background: #d7b38b;
   font: 400 14px/1.5 var(--m-sans);
 }
-.modern-setting { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.modern-setting {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 0%, #fff6e2b3, transparent 62%),
+    url("./table-grain.svg") center top / max(100%, 1120px) 760px,
+    linear-gradient(155deg, #efd3aa, #d8b287 57%, #bc8e65);
+}
+.modern-setting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 12%, #fff7e358, transparent 57%),
+    linear-gradient(128deg, transparent 61%, #754a2829 66%, #754a2829 68%, transparent 74%, #754a281c 84%, #754a2833);
+}
 .modern-silk {
   position: absolute;
   inset: -15% max(calc(50% - 360px), 7%);
