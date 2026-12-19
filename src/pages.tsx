@@ -1,13 +1,21 @@
 import { useState } from 'react'
-import { submitRsvp, isConfigured, type Attending } from './api'
+import type { Attending } from './api'
 import { Invocation, Toran, Zari } from './components'
-import type { Lang, Strings } from './i18n'
+import type { Strings } from './i18n'
 
 export interface Draft {
   name: string
   attending: Attending
   guests: number | null
 }
+
+export interface RsvpFields {
+  name: string
+  attending: Attending | ''
+  guests: number
+}
+
+export type SubmissionStatus = 'idle' | 'sending' | 'done'
 
 interface P {
   t: Strings
@@ -88,10 +96,12 @@ export function Invite({ t, opened, onOpen }: P & { opened: boolean; onOpen: () 
   )
 }
 
-export function Reception({ t, draft, onNext }: P & { draft: Draft | null; onNext: (d: Draft) => void }) {
-  const [name, setName] = useState(draft?.name ?? '')
-  const [attending, setAttending] = useState<Attending | ''>(draft?.attending ?? '')
-  const [guests, setGuests] = useState(draft?.guests ?? 1)
+export function Reception({ t, fields, setFields, onNext }: P & {
+  fields: RsvpFields
+  setFields: (fields: RsvpFields) => void
+  onNext: (d: Draft) => void
+}) {
+  const { name, attending, guests } = fields
   const [err, setErr] = useState('')
 
   const submit = (e: React.FormEvent) => {
@@ -113,12 +123,12 @@ export function Reception({ t, draft, onNext }: P & { draft: Draft | null; onNex
         <Invocation />
         <form onSubmit={submit} noValidate>
           <label htmlFor="name">{t.name}</label>
-          <input type="text" id="name" autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          <input type="text" id="name" autoComplete="name" maxLength={100} value={name} onChange={(e) => setFields({ ...fields, name: e.target.value })} />
           <fieldset>
             <legend>{t.can}</legend>
             {options.map(([v, label]) => (
               <label className="opt" key={v}>
-                <input type="radio" name="attending" value={v} checked={attending === v} onChange={() => setAttending(v)} />
+                <input type="radio" name="attending" value={v} checked={attending === v} onChange={() => setFields({ ...fields, attending: v })} />
                 <span>{label}</span>
               </label>
             ))}
@@ -126,7 +136,7 @@ export function Reception({ t, draft, onNext }: P & { draft: Draft | null; onNex
           {attending !== 'no' && (
             <div>
               <label htmlFor="guests">{t.guests}</label>
-              <select id="guests" value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
+              <select id="guests" value={guests} onChange={(e) => setFields({ ...fields, guests: Number(e.target.value) })}>
                 {[1, 2, 3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}
               </select>
             </div>
@@ -139,11 +149,16 @@ export function Reception({ t, draft, onNext }: P & { draft: Draft | null; onNex
   )
 }
 
-export function Message({ t, lang, draft, body, setBody }: P & { lang: Lang; draft: Draft | null; body: string; setBody: (b: string) => void }) {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
-  const [err, setErr] = useState('')
-  const [website, setWebsite] = useState('')
-
+export function Message({ t, draft, body, setBody, status, err, website, setWebsite, onSend }: P & {
+  draft: Draft | null
+  body: string
+  setBody: (b: string) => void
+  status: SubmissionStatus
+  err: string
+  website: string
+  setWebsite: (value: string) => void
+  onSend: () => void
+}) {
   if (!draft) {
     return (
       <section className="page on">
@@ -159,21 +174,6 @@ export function Message({ t, lang, draft, body, setBody }: P & { lang: Lang; dra
     )
   }
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!isConfigured) return setErr(t.errNotReady)
-    setErr('')
-    setStatus('sending')
-    const text = body.trim()
-    try {
-      await submitRsvp({ ...draft, note: text ? `${t.greet}\n\n${text}` : '', lang, website })
-      setStatus('done')
-    } catch {
-      setErr(t.errSend)
-      setStatus('idle')
-    }
-  }
-
   return (
     <section className="page on">
       <h2>{t.nav5}</h2>
@@ -185,7 +185,7 @@ export function Message({ t, lang, draft, body, setBody }: P & { lang: Lang; dra
             <p>{draft.attending === 'no' ? t.okNo : t.okYes}</p>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={(e) => { e.preventDefault(); onSend() }} noValidate>
             <label htmlFor="note">{t.note}</label>
             <p className="sub">{t.greet}</p>
             <textarea id="note" rows={8} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
