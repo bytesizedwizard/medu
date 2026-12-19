@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { isConfigured, submitRsvp } from './api'
 import { LANGS, T, type Lang } from './i18n'
+import { ModernInvitation } from './ModernInvitation'
 import { Invite, Message, Reception, Us, type Draft, type RsvpFields, type SubmissionStatus } from './pages'
+import './modern.css'
 
 const PAGES = ['us', 'invite', 'reception', 'message'] as const
-type Page = (typeof PAGES)[number]
+export type Page = (typeof PAGES)[number]
 
 const readPage = (): Page => {
   const h = location.hash.slice(1) as Page
@@ -29,6 +31,7 @@ export default function App() {
   const [status, setStatus] = useState<SubmissionStatus>('idle')
   const [err, setErr] = useState('')
   const [website, setWebsite] = useState('')
+  const [design, setDesign] = useState<'classic' | 'modern'>('classic')
   const t = T[lang]
 
   useEffect(() => {
@@ -77,9 +80,26 @@ export default function App() {
     }
   }
 
+  const switcher = (
+    <div className="design-switch" role="group" aria-label={t.design}>
+      <button type="button" aria-pressed={design === 'classic'} onClick={() => setDesign('classic')}>{t.classic}</button>
+      <button type="button" aria-pressed={design === 'modern'} onClick={() => setDesign('modern')}>{t.modern}</button>
+    </div>
+  )
+
+  if (design === 'modern') {
+    return <ModernInvitation
+      t={t} lang={lang} setLang={setLang} page={page} switcher={switcher}
+      onOpen={() => setOpened(true)} fields={fields} setFields={setFields}
+      draft={draft} body={body} setBody={setBody} status={status}
+      err={err} website={website} setWebsite={setWebsite} onSend={send}
+    />
+  }
+
   return (
     <>
       <header>
+        {switcher}
         <div className="langs">
           {LANGS.map((l) => (
             <button key={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>
