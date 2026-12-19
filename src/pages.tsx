@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Attending } from './api'
+import { CalendarActions } from './CalendarActions'
 import { Invocation, Toran, Zari } from './components'
 import type { Strings } from './i18n'
+import { RECEPTION_MAP_URL } from './reception'
 
 export interface Draft {
   name: string
@@ -83,7 +85,7 @@ export function Invite({ t, opened, onOpen }: P & { opened: boolean; onOpen: () 
                 <p>{t.rWhen}</p>
                 <p>{t.rWhere}</p>
                 <p className="sub">{t.park}</p>
-                <a className="btn" href="https://maps.app.goo.gl/PpBBifztCjcCioj99" target="_blank" rel="noopener noreferrer">{t.map}</a>
+                <a className="btn" href={RECEPTION_MAP_URL} target="_blank" rel="noopener noreferrer">{t.map}</a>
                 <a className="btn" href="#reception">{t.bR}</a>
               </div>
             </div>
@@ -183,6 +185,7 @@ export function Message({ t, draft, body, setBody, status, err, website, setWebs
           <div className="done">
             <h3>{t.thanks}, {draft.name}!</h3>
             <p>{draft.attending === 'no' ? t.okNo : t.okYes}</p>
+            {draft.attending !== 'no' && <CalendarActions t={t} className="btn" />}
           </div>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); onSend() }} noValidate>

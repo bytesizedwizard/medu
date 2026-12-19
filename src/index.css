@@ -68,6 +68,11 @@ label.opt{display:flex;gap:10px;align-items:center;padding:8px 12px;border:2px s
 .opt input{accent-color:var(--rani);width:20px;height:20px;margin:0}
 .err{color:var(--err);font-weight:700;min-height:1.6em;margin:10px 0 2px}
 .done{text-align:center;padding:8px 0}.done h3{font-size:1.7rem;color:var(--pt)}
+.calendar-actions{margin-top:12px}
+.calendar-actions summary{gap:8px;margin-top:0;list-style:none}
+.calendar-actions summary::-webkit-details-marker{display:none}
+.calendar-options{display:grid;justify-items:center;gap:4px;margin-top:6px}
+.calendar-options a{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--mari);outline-offset:2px}
 html{-webkit-text-size-adjust:100%}
 body{overflow-x:clip}

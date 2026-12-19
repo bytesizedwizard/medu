@@ -1,11 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Page } from './App'
+import { CalendarActions } from './CalendarActions'
 import { LANGS, type Lang, type Strings } from './i18n'
 import { PageTurn } from './PageTurn'
 import { modernCopy, type ModernCopy } from './modernCopy'
 import type { Draft, RsvpFields, SubmissionStatus } from './pages'
-
-const MAP_URL = 'https://maps.app.goo.gl/PpBBifztCjcCioj99'
+import { RECEPTION_MAP_URL } from './reception'
 
 interface Props {
   t: Strings
@@ -137,7 +137,7 @@ function Invitation({ t, copy, onHome }: Pick<Props, 't'> & { copy: ModernCopy; 
         <div>
           <dt>{t.whereLabel}</dt>
           <dd>{t.rWhere}</dd>
-          <dd><a href={MAP_URL} target="_blank" rel="noopener noreferrer">{t.map}</a></dd>
+          <dd><a href={RECEPTION_MAP_URL} target="_blank" rel="noopener noreferrer">{t.map}</a></dd>
         </div>
       </dl>
       <p className="modern-parking">{t.park}</p>
@@ -219,10 +219,13 @@ function Note({ t, copy, draft, body, setBody, status, err, website, setWebsite,
           <a className="modern-primary" href="#reception">{t.goRsvp} <span aria-hidden="true">→</span></a>
         </>
       ) : status === 'done' ? (
-        <div className="modern-thanks" role="status">
-          <Paisley />
-          <h1>{t.thanks}, {draft.name}!</h1>
-          <p>{draft.attending === 'no' ? copy.thanksNo : draft.attending === 'maybe' ? copy.thanksMaybe : copy.thanksYes}</p>
+        <div className="modern-thanks">
+          <div role="status">
+            <Paisley />
+            <h1>{t.thanks}, {draft.name}!</h1>
+            <p>{draft.attending === 'no' ? copy.thanksNo : draft.attending === 'maybe' ? copy.thanksMaybe : copy.thanksYes}</p>
+          </div>
+          {draft.attending !== 'no' && <CalendarActions t={t} className="modern-primary" />}
           <a className="modern-secondary" href="#us" onClick={onHome}>{t.home}</a>
         </div>
       ) : (
